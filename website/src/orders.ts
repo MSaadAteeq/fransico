@@ -33,8 +33,8 @@ export type OrderList = {
 
 export type OrderFilter = 'open' | 'paid' | 'all'
 
-export function loadOrders(status: OrderFilter): Promise<OrderList> {
-  return api<OrderList>(`/api/orders?status=${status}`)
+export function loadOrders(status: OrderFilter, quiet = false): Promise<OrderList> {
+  return api<OrderList>(`/api/orders?status=${status}`, {}, quiet)
 }
 
 export function createOrder(input: {

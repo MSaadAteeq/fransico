@@ -591,9 +591,79 @@ input:focus-visible, textarea:focus-visible {
 
 .pad button.word { font-size: 13px; font-weight: 600; color: var(--muted); }
 
-.flash, .modal { position: fixed; }
+.flash, .modal, .loading { position: fixed; }
 
-.flash[hidden], .modal[hidden] { display: none !important; }
+.flash[hidden], .modal[hidden], .loading[hidden], .loading-bar[hidden] { display: none !important; }
+
+.loading {
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: rgba(243, 244, 246, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.loading-card {
+  width: min(200px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 22px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.12);
+}
+
+.loading-card p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.spin {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, rgba(17, 24, 39, 0.08) 0 30%, var(--ink) 88% 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: spin 0.75s linear infinite;
+}
+
+.loading-bar {
+  position: fixed;
+  z-index: 56;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.loading-bar span {
+  display: block;
+  width: 36%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  animation: load-slide 1s ease-in-out infinite;
+}
+
+@keyframes spin { to { transform: rotate(1turn); } }
+
+@keyframes load-slide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
 
 .flash {
   z-index: 50;
@@ -823,6 +893,22 @@ input:focus-visible, textarea:focus-visible {
   .no-print { display: none !important; }
 }
 
+@media (max-width: 360px) {
+  .loading-card { padding: 18px 14px 16px; gap: 12px; }
+  .spin { width: 32px; height: 32px; }
+}
+
+@media (max-height: 520px) {
+  .loading-card { padding: 14px 16px; gap: 10px; }
+  .spin { width: 28px; height: 28px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shake { animation: none; }
+  .spin { animation: pulse 1.2s ease-in-out infinite; }
+  .loading-bar span { animation: none; width: 100%; opacity: 0.85; }
+}
+
+@keyframes pulse {
+  50% { opacity: 0.35; }
 }

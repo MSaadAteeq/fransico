@@ -1,4 +1,4 @@
-import { errorText, media, setTokenGetter, setUnauthorized } from './api'
+import { errorText, media, setActivity, setTokenGetter, setUnauthorized } from './api'
 import { clearToken, getRole, getToken, login, taxPercent, timeZone, type Role } from './auth'
 import { createItem, loadItems, removeItem, shrinkPhoto, updatePrice, type Item } from './items'
 import { money, parseRupees, quote } from './money'
@@ -15,6 +15,8 @@ import { barChart, loadDay, loadMonth, type DayReport, type MonthReport } from '
 type Screen = 'login' | 'new' | 'orders' | 'menu' | 'bills' | 'sales'
 
 const app = document.querySelector<HTMLElement>('#app')!
+const loading = document.querySelector<HTMLElement>('#loading')!
+const loadingBar = document.querySelector<HTMLElement>('#loading-bar')!
 const flash = document.querySelector<HTMLElement>('#flash')!
 const modal = document.querySelector<HTMLElement>('#modal')!
 const modalText = document.querySelector<HTMLElement>('#modal-text')!
@@ -60,6 +62,41 @@ const iconSales = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="curre
 const iconBack = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 setTokenGetter(getToken)
+
+const HOLD = 420
+let workShownAt = 0
+let hideWork = 0
+let showSoft = 0
+
+setActivity((mode) => {
+  window.clearTimeout(hideWork)
+  window.clearTimeout(showSoft)
+  if (mode === 'work') {
+    if (loading.hidden) workShownAt = Date.now()
+    loading.hidden = false
+    loadingBar.hidden = true
+    return
+  }
+  if (mode === 'soft') {
+    if (loading.hidden) {
+      showSoft = window.setTimeout(() => {
+        loadingBar.hidden = false
+      }, 180)
+      return
+    }
+    const wait = Math.max(0, HOLD - (Date.now() - workShownAt))
+    hideWork = window.setTimeout(() => {
+      loading.hidden = true
+      loadingBar.hidden = false
+    }, wait)
+    return
+  }
+  const wait = loading.hidden ? 0 : Math.max(0, HOLD - (Date.now() - workShownAt))
+  hideWork = window.setTimeout(() => {
+    loading.hidden = true
+    loadingBar.hidden = true
+  }, wait)
+})
 setUnauthorized(() => {
   clearToken()
   state.screen = 'login'
@@ -490,7 +527,7 @@ async function bootData(): Promise<void> {
 async function refreshOrders(): Promise<void> {
   if (!getToken() || (state.screen !== 'orders' && state.screen !== 'bills') || state.busy || state.invoice) return
   try {
-    const list = await loadOrders(state.screen === 'bills' ? 'paid' : state.filter)
+    const list = await loadOrders(state.screen === 'bills' ? 'paid' : state.filter, true)
     state.orders = list.orders
     state.openCount = list.openCount
     state.error = ''
@@ -504,7 +541,7 @@ async function refreshOrders(): Promise<void> {
 async function refreshBadge(): Promise<void> {
   if (!getToken() || state.screen === 'orders' || state.screen === 'login') return
   try {
-    const list = await loadOrders('open')
+    const list = await loadOrders('open', true)
     state.openCount = list.openCount
     const badge = document.querySelector<HTMLElement>('#open-count')
     if (!badge) return

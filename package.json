@@ -1,0 +1,10 @@
+{
+  "name": "fransico",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix website",
+    "start": "npm start --prefix server",
+    "dev:web": "npm run dev --prefix website",
+    "dev:api": "npm start --prefix server"
+  }
+}
